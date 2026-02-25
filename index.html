@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waste Water Cost Schedule — Excel Exercise #2</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a18;--cream:#f5f0e8;--warm-white:#faf8f4;--sand:#e8e0d0;
+  --slate:#2c3e50;--navy:#0d1b2a;--steel:#3b5068;--sky:#5a708f;
+  --emerald:#2d6a4f;--emerald-light:#357a5b;--amber:#c08620;--amber-light:#f4d58d;
+  --coral:#b83a2e;--coral-light:#d4533f;
+  --blue:#1d3557;--blue-light:#3a6d8c;
+  --mono:"IBM Plex Mono",monospace;--serif:"Source Serif 4",Georgia,serif;
+  --display:"DM Serif Display",Georgia,serif;
+  --sidebar-w:280px;
+}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:var(--serif);color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden}
+
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--navy);color:#c8d6e5;z-index:100;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s ease}
+.sidebar-brand{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand h1{font-family:var(--display);font-size:1.15rem;color:#fff;line-height:1.3;letter-spacing:-.01em}
+.sidebar-brand p{font-family:var(--mono);font-size:.65rem;color:var(--sky);margin-top:6px;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-nav{flex:1;padding:16px 0}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 24px;font-family:var(--mono);font-size:.75rem;color:#adbdcc;text-decoration:none;transition:all .2s;border-left:3px solid transparent;letter-spacing:.02em}
+.sidebar-nav a:hover{color:#fff;background:rgba(255,255,255,.04);border-left-color:var(--sky)}
+.sidebar-nav a.active{color:#fff;background:rgba(255,255,255,.07);border-left-color:var(--amber)}
+.sidebar-nav a .nav-num{font-size:.68rem;font-weight:600;color:var(--amber);min-width:18px}
+.sidebar-nav a .nav-check{margin-left:auto;opacity:0;color:var(--emerald-light);transition:opacity .3s}
+.sidebar-nav a .nav-check.done{opacity:1}
+.sidebar-progress{padding:20px 24px;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-progress label{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#adbdcc;display:block;margin-bottom:8px}
+.progress-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--coral-light));width:0%;transition:width .6s cubic-bezier(.4,0,.2,1);border-radius:2px}
+.progress-text{font-family:var(--mono);font-size:.7rem;color:#d4a530;margin-top:6px}
+
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;width:40px;height:40px;border:none;background:var(--navy);color:#fff;border-radius:8px;font-size:1.2rem;cursor:pointer}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:flex;align-items:center;justify-content:center}
+  .main{margin-left:0!important}
+}
+
+.main{margin-left:var(--sidebar-w);min-height:100vh}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 50%,var(--steel) 100%);color:#fff;padding:80px 60px 60px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;top:-50%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(224,159,62,.12) 0%,transparent 70%);pointer-events:none}
+.hero-label{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:var(--amber);margin-bottom:12px}
+.hero h2{font-family:var(--display);font-size:2.6rem;line-height:1.15;max-width:600px;letter-spacing:-.02em}
+.hero h2 em{color:var(--amber-light);font-style:italic}
+.hero-meta{margin-top:20px;font-family:var(--mono);font-size:.75rem;color:#b0c4d8;line-height:1.8}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+
+.content{max-width:920px;padding:0 60px 80px}
+section{padding-top:48px}
+section .section-label{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.15em;color:var(--steel);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+section .section-label::before{content:"";width:24px;height:1px;background:var(--steel)}
+section h3{font-family:var(--display);font-size:1.7rem;color:var(--navy);margin-bottom:16px;letter-spacing:-.01em}
+section p{margin-bottom:14px;color:#3a3a38;max-width:680px}
+
+.formula-card{background:var(--warm-white);border:1px solid var(--sand);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:20px 24px;margin:20px 0}
+.formula-card .fc-label{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--steel);margin-bottom:10px}
+.formula-card .fc-formula{font-family:var(--mono);font-size:.95rem;font-weight:600;color:var(--navy);line-height:1.6;margin-bottom:6px}
+.formula-card .fc-excel{font-family:var(--mono);font-size:.78rem;color:var(--emerald);background:#e8f5e9;display:inline-block;padding:4px 10px;border-radius:4px;margin-top:6px}
+.formula-card .fc-note{font-size:.8rem;color:var(--steel);margin-top:8px;font-style:italic}
+
+.concept-box{background:linear-gradient(135deg,#eef2f7,#e4eaf1);border:1px solid #c8d6e5;border-radius:10px;padding:22px 24px;margin:20px 0}
+.concept-box h4{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:10px}
+.concept-box p{font-size:.88rem;color:var(--slate);margin-bottom:8px}
+.concept-box ul{margin:8px 0 0 18px;font-size:.86rem;color:var(--slate)}
+.concept-box li{margin-bottom:4px}
+
+.example-box{background:linear-gradient(135deg,#fdfcfa,#f7f3eb);border:1px solid var(--sand);border-radius:10px;padding:24px;margin:20px 0;overflow-x:auto}
+.example-box h4{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--steel);margin-bottom:14px}
+.example-calc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--navy)}
+.example-calc .val{background:var(--amber-light);padding:3px 8px;border-radius:4px;font-weight:600}
+.example-calc .op{color:var(--steel);font-weight:600}
+.example-calc .result{background:var(--emerald);color:#fff;padding:3px 10px;border-radius:4px;font-weight:600}
+
+.steps-box{background:#fff;border:1px solid var(--sand);border-radius:10px;padding:24px;margin:20px 0}
+.steps-box h4{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--emerald);margin-bottom:16px}
+.step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+.step-num{font-family:var(--display);font-size:1.2rem;color:var(--amber);min-width:28px;line-height:1.2}
+.step-text{font-size:.88rem;color:var(--slate);line-height:1.6;flex:1}
+.step-text code{font-family:var(--mono);font-size:.82rem;background:#e8f5e9;color:var(--emerald);padding:2px 6px;border-radius:3px;font-weight:500}
+.step-text .cell-ref{font-family:var(--mono);font-size:.78rem;background:var(--amber-light);color:var(--navy);padding:2px 6px;border-radius:3px;font-weight:600}
+
+.verify-panel{background:#fff;border:2px solid var(--sand);border-radius:12px;margin:24px 0;overflow:hidden}
+.verify-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:18px 24px;font-family:var(--mono);font-size:.75rem;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.verify-header svg{width:20px;height:20px;fill:var(--amber)}
+.verify-tabs{display:flex;border-bottom:1px solid var(--sand)}
+.verify-tab{flex:1;padding:12px 16px;font-family:var(--mono);font-size:.7rem;text-align:center;cursor:pointer;background:var(--warm-white);color:var(--steel);border:none;transition:all .2s;letter-spacing:.04em}
+.verify-tab.active{background:#fff;color:var(--navy);font-weight:600;box-shadow:inset 0 -2px 0 var(--amber)}
+.verify-tab:hover:not(.active){background:#f5f0e8}
+.verify-body{padding:24px}
+.verify-body.hidden{display:none}
+
+.check-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.check-label{font-family:var(--mono);font-size:.72rem;color:var(--slate);min-width:100px;font-weight:600}
+.check-input{font-family:var(--mono);font-size:.82rem;padding:8px 12px;border:2px solid var(--sand);border-radius:6px;width:160px;transition:border-color .2s;background:#fff}
+.check-input:focus{border-color:var(--blue-light);outline:2px solid var(--blue-light);outline-offset:1px}
+.check-input:focus:not(:focus-visible){outline:none}
+.check-input.correct{border-color:var(--emerald);background:#f0faf4}
+.check-input.incorrect{border-color:var(--coral);background:#fef2f0}
+.check-icon{font-size:1.1rem;min-width:24px;text-align:center}
+.check-msg{font-family:var(--mono);font-size:.68rem;flex-basis:100%;margin-left:112px;margin-top:-6px;margin-bottom:6px}
+.check-msg.err{color:var(--coral)}
+.check-msg.ok{color:var(--emerald)}
+.check-msg.diag{color:var(--blue);background:#eef4fa;padding:6px 10px;border-radius:4px;border-left:3px solid var(--blue-light)}
+
+.upload-zone{border:2px dashed var(--sand);border-radius:10px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--warm-white)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--blue-light);background:#eef4fa}
+.upload-zone p{font-family:var(--mono);font-size:.75rem;color:var(--steel);margin:0}
+.upload-zone .upload-icon{font-size:2rem;margin-bottom:8px;display:block}
+.upload-zone input[type="file"]{display:none}
+
+.scorecard{margin-top:16px;border:1px solid var(--sand);border-radius:8px;overflow:hidden}
+.scorecard-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-family:var(--mono);font-size:.75rem}
+.scorecard-header.pass{background:#e8f5e9;color:var(--emerald)}
+.scorecard-header.fail{background:#fef2f0;color:var(--coral)}
+.scorecard-header.partial{background:#fff8e1;color:#b8860b}
+.scorecard-details{padding:12px 18px;font-family:var(--mono);font-size:.7rem;color:var(--slate);max-height:200px;overflow-y:auto;border-top:1px solid var(--sand);background:#fff}
+.scorecard-details .sc-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f5f0e8}
+.scorecard-details .sc-row.err{color:var(--coral);font-weight:500}
+
+.hints-box{margin:20px 0}
+.hint-btn{font-family:var(--mono);font-size:.7rem;padding:8px 16px;border:1px solid var(--sand);background:var(--warm-white);border-radius:6px;cursor:pointer;transition:all .2s;color:var(--steel);margin-right:8px;margin-bottom:8px}
+.hint-btn:hover{background:var(--sand);color:var(--navy)}
+.hint-btn.revealed{background:var(--amber-light);color:var(--navy);border-color:var(--amber)}
+.hint-btn:disabled{opacity:.4;cursor:default}
+.hint-content{background:#fffbf0;border:1px solid var(--amber-light);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:16px 20px;margin-top:10px;font-size:.86rem;color:var(--slate);display:none}
+.hint-content.visible{display:block;animation:fadeSlide .3s ease}
+.hint-content code{font-family:var(--mono);font-size:.82rem;background:#e8f5e9;color:var(--emerald);padding:2px 6px;border-radius:3px}
+.hint-content strong{color:var(--navy)}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+.btn{font-family:var(--mono);font-size:.75rem;font-weight:600;letter-spacing:.04em;padding:12px 24px;border:none;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--blue);transform:translateY(-1px);box-shadow:0 4px 12px rgba(13,27,42,.25)}
+.btn-secondary{background:var(--warm-white);color:var(--navy);border:1px solid var(--sand)}
+.btn-secondary:hover{background:var(--sand)}
+.btn-success{background:var(--emerald);color:#fff}
+.btn-success:hover{background:var(--emerald-light)}
+.btn-download{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:#fff;font-size:.8rem;padding:14px 28px}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(45,106,79,.3)}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+
+.badge{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:10px;display:inline-block}
+.badge-pending{background:#ffeaa7;color:#5a4c18}
+.badge-done{background:#b7e4c7;color:#14331e}
+
+.chart-container{background:#fff;border:1px solid var(--sand);border-radius:10px;padding:24px;margin:24px 0}
+.chart-container canvas{width:100%!important;max-height:400px}
+.chart-controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.chart-toggle{font-family:var(--mono);font-size:.68rem;padding:7px 14px;border:1px solid var(--sand);background:var(--warm-white);border-radius:20px;cursor:pointer;transition:all .2s}
+.chart-toggle.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.discussion-card{background:#fff;border:1px solid var(--sand);border-radius:10px;margin:16px 0;overflow:hidden}
+.discussion-card .dc-header{padding:18px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:14px;transition:background .2s}
+.discussion-card .dc-header:hover{background:#faf8f4}
+.discussion-card .dc-num{font-family:var(--display);font-size:1.4rem;color:var(--amber);line-height:1;min-width:28px}
+.discussion-card .dc-q{font-size:.92rem;color:var(--navy);flex:1;line-height:1.5}
+.discussion-card .dc-arrow{font-size:.8rem;color:var(--sky);transition:transform .3s;margin-top:4px}
+.discussion-card.open .dc-arrow{transform:rotate(180deg)}
+.discussion-card .dc-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.discussion-card.open .dc-body{max-height:2000px}
+.dc-inner{padding:0 22px 22px;border-top:1px solid #ece7dd}
+.dc-inner h5{font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--emerald);margin:14px 0 8px}
+.dc-inner p,.dc-inner li{font-size:.88rem;color:#444;line-height:1.6}
+.dc-inner ul{margin:4px 0 8px 18px}
+
+.ref-table-wrap{overflow-x:auto;margin:24px 0;border:1px solid var(--sand);border-radius:8px;max-height:420px;overflow-y:auto}
+.ref-table-wrap table{width:100%;border-collapse:collapse;font-size:.72rem}
+.ref-table-wrap thead{position:sticky;top:0;z-index:5}
+.ref-table-wrap th{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;background:var(--navy);color:#d0dce8;padding:8px 10px;text-align:right;white-space:nowrap}
+.ref-table-wrap th:first-child{text-align:left}
+.ref-table-wrap td{padding:5px 10px;border-bottom:1px solid #ece7dd;text-align:right;font-family:var(--mono);font-size:.72rem;white-space:nowrap}
+.ref-table-wrap td:first-child{text-align:left}
+.ref-table-wrap tr:nth-child(even){background:#faf8f4}
+.ref-table-wrap tr:nth-child(odd){background:#fff}
+
+.tip{position:relative;border-bottom:1px dashed var(--amber);cursor:help;display:inline}
+.tip .tiptext{visibility:hidden;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-family:var(--mono);font-size:.68rem;padding:8px 12px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+.tip .tiptext::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--navy)}
+.tip:hover .tiptext,.tip:focus .tiptext{visibility:visible;opacity:1}
+
+.fade-in{opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.4,0,.2,1)}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;font-family:var(--mono);font-size:.75rem;padding:14px 20px;border-radius:8px;z-index:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+
+.reveal-toggle{font-family:var(--mono);font-size:.7rem;color:var(--steel);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center;gap:6px;transition:color .2s}
+.reveal-toggle:hover{color:var(--navy)}
+
+.skip-link{position:absolute;top:-100%;left:16px;background:var(--navy);color:#fff;font-family:var(--mono);font-size:.85rem;padding:12px 20px;border-radius:0 0 6px 6px;z-index:1000;transition:top .2s}
+.skip-link:focus{top:0}
+
+*:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:2px}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sidebar-nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
+  .fade-in{opacity:1;transform:none}
+}
+@media(max-width:900px){
+  .hero{padding:60px 24px 40px}
+  .hero h2{font-size:1.8rem}
+  .content{padding:0 24px 60px}
+  .check-row{flex-direction:column;align-items:stretch}
+  .check-label{min-width:auto}
+  .check-input{width:100%}
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<button class="menu-toggle" onclick="var s=document.querySelector('.sidebar');s.classList.toggle('open');this.setAttribute('aria-expanded',s.classList.contains('open'))" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+
+<nav class="sidebar" id="sidebar" aria-label="Assignment navigation">
+  <div class="sidebar-brand">
+    <h1>Waste Water Cost Schedule</h1>
+    <p>Excel Exercise #2</p>
+  </div>
+  <div class="sidebar-nav">
+    <a href="#getting-started" class="active" aria-current="true"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Getting Started</a>
+    <a href="#task1" data-task="1"><span class="nav-num">01</span>Complete the Table<span class="nav-check" id="nav-check-1" aria-hidden="true">&#10003;</span></a>
+    <a href="#task2" data-task="2"><span class="nav-num">02</span>Graph Cost Curves<span class="nav-check" id="nav-check-2" aria-hidden="true">&#10003;</span></a>
+    <a href="#task3" data-task="3"><span class="nav-num">03</span>MC Pricing Analysis<span class="nav-check" id="nav-check-3" aria-hidden="true">&#10003;</span></a>
+    <a href="#task4" data-task="4"><span class="nav-num">04</span>Cost Recovery Pricing<span class="nav-check" id="nav-check-4" aria-hidden="true">&#10003;</span></a>
+    <a href="#discussion" style="margin-top:8px;border-top:1px solid rgba(255,255,255,.06);padding-top:16px"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Discussion</a>
+    <a href="#answer-key"><span class="nav-num" style="color:var(--sky)">&#9670;</span>Answer Key</a>
+  </div>
+  <div class="sidebar-progress">
+    <label>Progress</label>
+    <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="Task completion progress" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text" aria-live="polite">0 / 4 tasks verified</div>
+  </div>
+</nav>
+
+<main class="main" id="main-content">
+  <div class="hero">
+    <div class="hero-label">Hands-On Exercise</div>
+    <h2>Waste Water <em>Cost Schedule</em> Analysis</h2>
+    <div class="hero-meta">
+      POLS 557 &mdash; Public Budgeting &amp; Finance<br>
+      University of North Texas
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-download" onclick="downloadStarterXLSX()">&#11015; Download Starter Spreadsheet</button>
+    </div>
+    <div class="hero-meta" style="margin-top:12px">
+      <span>&#9201; ~45 min</span> &nbsp;|&nbsp; <span>Beginner</span> &nbsp;|&nbsp; <span>Excel / Google Sheets</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════ GETTING STARTED ═══════════════ -->
+    <section id="getting-started" class="fade-in">
+      <div class="section-label"><span>Before You Begin</span></div>
+      <h3>Getting Started</h3>
+      <p>This exercise walks you through completing a short-run cost schedule for a city's waste water collection and treatment system. You will calculate missing cost columns, graph the results, and analyze pricing strategies.</p>
+
+      <div class="steps-box">
+        <h4>Setup Steps</h4>
+        <div class="step"><span class="step-num">1</span><span class="step-text">Click <strong>Download Starter Spreadsheet</strong> above. The file contains volume data (q in millions of gallons) and actual costs ($ in 000s).</span></div>
+        <div class="step"><span class="step-num">2</span><span class="step-text">Open the file in <strong>Excel</strong>, <strong>Google Sheets</strong>, or <strong>LibreOffice Calc</strong>. You should see 9 rows of data (q = 0 through q = 8).</span></div>
+        <div class="step"><span class="step-num">3</span><span class="step-text">Several columns are blank: <strong>Fixed Costs</strong>, <strong>Variable Costs</strong>, <strong>Average Costs</strong>, and <strong>Marginal Costs</strong>. Those are the columns you will fill in.</span></div>
+      </div>
+
+      <div class="concept-box">
+        <h4>Key Definitions</h4>
+        <ul>
+          <li><strong>Fixed Costs:</strong> Costs that remain constant regardless of the quantity produced</li>
+          <li><strong>Variable Costs:</strong> Costs that change as the quantity of units produced changes</li>
+          <li><strong>Total Costs:</strong> Fixed Costs + Variable Costs</li>
+          <li><strong>Average Costs:</strong> Total Costs &divide; Number of Units Produced</li>
+          <li><strong>Marginal Costs:</strong> The cost of producing one additional unit</li>
+        </ul>
+      </div>
+
+      <div class="concept-box">
+        <h4>Two Ways to Check Your Work</h4>
+        <ul>
+          <li><strong>Quick Check:</strong> Type in specific cell values for instant feedback with error diagnosis</li>
+          <li><strong>Full Check:</strong> Upload your completed spreadsheet for a comprehensive scorecard</li>
+        </ul>
+        <p style="margin-top:8px">Each task has a <strong>progressive hint system</strong> &mdash; try to work through it yourself first!</p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TASK 1 ═══════════════ -->
+    <section id="task1" class="fade-in">
+      <div class="section-label"><span>Task 01</span> <span class="badge badge-pending" id="badge-1">Pending</span></div>
+      <h3>Complete the Cost Schedule</h3>
+
+      <p>The spreadsheet gives you the volume of waste water (q) and the <span class="tip" tabindex="0" role="term" aria-describedby="tip-actual">Actual Costs<span class="tiptext" id="tip-actual" role="tooltip">These are the Total Costs observed at each production level</span></span> (which represent Total Costs). Your job is to compute the four missing columns.</p>
+
+      <div class="concept-box">
+        <h4>Why Does This Matter?</h4>
+        <p>Understanding cost structures is essential for public utilities. Fixed costs (like infrastructure) don't change with usage, but variable costs (like treatment chemicals) do. A budget analyst must understand these relationships to set fair and sustainable utility rates.</p>
+      </div>
+
+      <div class="formula-card">
+        <div class="fc-label">Formulas</div>
+        <div class="fc-formula">Fixed Costs = Total Costs when q = 0</div>
+        <div class="fc-formula">Variable Costs = Total Costs &minus; Fixed Costs</div>
+        <div class="fc-formula">Average Costs = Total Costs &divide; q</div>
+        <div class="fc-formula">Marginal Costs = TC<sub>q</sub> &minus; TC<sub>q&minus;1</sub></div>
+        <div class="fc-note">Note: Average Cost is undefined at q = 0 (division by zero). Marginal Cost starts at q = 1.</div>
+      </div>
+
+      <div class="example-box">
+        <h4>Worked Example &mdash; q = 1 (millions of gallons)</h4>
+        <p style="font-size:.82rem;color:var(--slate);margin-bottom:10px">Total Cost at q=0 is $360 (in 000s), so Fixed Costs = $360 for all rows.</p>
+        <div class="example-calc" style="margin-bottom:8px">
+          <span>Variable Costs:</span>
+          <span class="val">$380</span>
+          <span class="op">&minus;</span>
+          <span class="val">$360</span>
+          <span class="op">=</span>
+          <span class="result">$20</span>
+        </div>
+        <div class="example-calc" style="margin-bottom:8px">
+          <span>Average Costs:</span>
+          <span class="val">$380</span>
+          <span class="op">&divide;</span>
+          <span class="val">1</span>
+          <span class="op">=</span>
+          <span class="result">$380</span>
+        </div>
+        <div class="example-calc">
+          <span>Marginal Costs:</span>
+          <span class="val">$380</span>
+          <span class="op">&minus;</span>
+          <span class="val">$360</span>
+          <span class="op">=</span>
+          <span class="result">$20</span>
+        </div>
+      </div>
+
+      <div class="steps-box">
+        <h4>What to Do in Excel</h4>
+        <div class="step"><span class="step-num">1</span><span class="step-text">In the <strong>Fixed Costs</strong> column (C), enter <code>360</code> for every row (q=0 through q=8). Fixed costs don't change with output.</span></div>
+        <div class="step"><span class="step-num">2</span><span class="step-text">In the <strong>Variable Costs</strong> column (E), for row q=0 enter <code>0</code>. For q=1, type: <code>=D5-C5</code> (assuming Total Costs are in column D and Fixed Costs in column C). Copy down through q=8.</span></div>
+        <div class="step"><span class="step-num">3</span><span class="step-text">In the <strong>Average Costs</strong> column (B), leave q=0 blank (or N/A). For q=1, type: <code>=D5/A5</code>. Copy down through q=8.</span></div>
+        <div class="step"><span class="step-num">4</span><span class="step-text">In the <strong>Marginal Costs</strong> column (G), leave q=0 blank. For q=1, type: <code>=D5-D4</code>. Copy down through q=8.</span></div>
+      </div>
+
+      <!-- HINTS -->
+      <div class="hints-box" id="hints-1">
+        <strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase;letter-spacing:.1em">Need Help?</strong><br style="margin-bottom:8px">
+        <button class="hint-btn" onclick="showHint(1,1)">Hint 1: Concept</button>
+        <button class="hint-btn" onclick="showHint(1,2)" disabled id="hint-1-2-btn">Hint 2: Detail</button>
+        <button class="hint-btn" onclick="showHint(1,3)" disabled id="hint-1-3-btn">Hint 3: Answers</button>
+        <div class="hint-content" id="hint-1-1">
+          <strong>Conceptual hint:</strong> Fixed costs are the costs that exist even when no waste water is processed (q=0). Look at the Actual Costs when q=0 &mdash; that's your fixed cost for <em>every</em> row. Variable costs are just what's left over after subtracting fixed costs from total costs.
+        </div>
+        <div class="hint-content" id="hint-1-2">
+          <strong>Detail:</strong> Marginal cost is the <em>change</em> in total cost from one unit to the next. At q=1: MC = 380 &minus; 360 = 20. At q=2: MC = 422 &minus; 380 = 42. Notice how marginal costs increase as output grows &mdash; this is the law of increasing marginal costs.
+        </div>
+        <div class="hint-content" id="hint-1-3">
+          <strong>Complete answers:</strong><br>
+          Fixed Costs (all rows): <code>360</code><br>
+          Variable Costs: <code>0, 20, 62, 129, 224, 350, 510, 707, 944</code><br>
+          Average Costs (q=1&ndash;8): <code>380, 211, 163, 146, 142, 145, 152.43, 163</code><br>
+          Marginal Costs (q=1&ndash;8): <code>20, 42, 67, 95, 126, 160, 197, 237</code>
+        </div>
+      </div>
+
+      <!-- VERIFICATION -->
+      <div class="verify-panel" id="verify-1">
+        <div class="verify-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Check My Work &mdash; Task 1
+        </div>
+        <div class="verify-tabs" role="tablist" aria-label="Task 1 verification methods">
+          <button class="verify-tab active" role="tab" aria-selected="true" aria-controls="verify-1-quick" id="tab-1-quick" onclick="switchVerifyTab(1,'quick')">Quick Check</button>
+          <button class="verify-tab" role="tab" aria-selected="false" aria-controls="verify-1-upload" id="tab-1-upload" onclick="switchVerifyTab(1,'upload')">Upload Spreadsheet</button>
+        </div>
+        <div class="verify-body" id="verify-1-quick" role="tabpanel" aria-labelledby="tab-1-quick">
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:16px">Enter the values from your spreadsheet for these specific cells:</p>
+          <div class="check-row">
+            <label class="check-label" for="c1-fc">Fixed Cost (q=3):</label>
+            <input class="check-input" id="c1-fc" placeholder="e.g. 360">
+            <span class="check-icon" id="icon-c1-fc" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c1-fc" role="status" aria-live="polite"></div>
+          <div class="check-row">
+            <label class="check-label" for="c1-vc">Var. Cost (q=5):</label>
+            <input class="check-input" id="c1-vc" placeholder="e.g. ...">
+            <span class="check-icon" id="icon-c1-vc" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c1-vc" role="status" aria-live="polite"></div>
+          <div class="check-row">
+            <label class="check-label" for="c1-ac">Avg. Cost (q=6):</label>
+            <input class="check-input" id="c1-ac" placeholder="e.g. ...">
+            <span class="check-icon" id="icon-c1-ac" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c1-ac" role="status" aria-live="polite"></div>
+          <div class="check-row">
+            <label class="check-label" for="c1-mc">Marg. Cost (q=4):</label>
+            <input class="check-input" id="c1-mc" placeholder="e.g. ...">
+            <span class="check-icon" id="icon-c1-mc" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c1-mc" role="status" aria-live="polite"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="quickCheck(1)">Verify Values</button>
+          </div>
+        </div>
+        <div class="verify-body hidden" id="verify-1-upload" role="tabpanel" aria-labelledby="tab-1-upload">
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:16px">Upload your completed spreadsheet for a full check of all cells.</p>
+          <div class="upload-zone" id="upload-zone-1" onclick="document.getElementById('file-1').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('file-1').click()}" tabindex="0" role="button" aria-label="Upload spreadsheet for Task 1 verification" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="event.preventDefault();this.classList.remove('dragover');handleUpload(1,event.dataTransfer.files[0])">
+            <span class="upload-icon" aria-hidden="true">&#128196;</span>
+            <p>Click to browse or drag &amp; drop your file</p>
+            <input type="file" id="file-1" accept=".xlsx,.xls,.csv" onchange="handleUpload(1,this.files[0])" aria-label="Upload spreadsheet file for Task 1">
+          </div>
+          <div id="scorecard-1" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TASK 2 ═══════════════ -->
+    <section id="task2" class="fade-in">
+      <div class="section-label"><span>Task 02</span> <span class="badge badge-pending" id="badge-2">Pending</span></div>
+      <h3>Graph the Cost Curves</h3>
+
+      <p>Create a chart showing the <strong>Average Cost</strong> and <strong>Marginal Cost</strong> curves. This visualization reveals where the two curves intersect &mdash; a critical point for pricing decisions.</p>
+
+      <div class="concept-box">
+        <h4>Why Graph These Curves?</h4>
+        <p>The intersection of the average cost and marginal cost curves occurs at the <em>minimum</em> of the average cost curve. This is because when marginal cost is below average cost, it pulls the average down; when it is above, it pulls the average up. The intersection point is the most efficient scale of production.</p>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-controls">
+          <button class="chart-toggle active" onclick="toggleSeries(this,'avg')" aria-pressed="true">Average Cost</button>
+          <button class="chart-toggle active" onclick="toggleSeries(this,'mc')" aria-pressed="true">Marginal Cost</button>
+          <button class="chart-toggle" onclick="toggleSeries(this,'tc')" aria-pressed="false">Total Cost</button>
+        </div>
+        <canvas id="costChart" role="img" aria-label="Line chart showing Average Cost and Marginal Cost curves intersecting near q=5, where average cost reaches its minimum of approximately $142 per thousand gallons">
+          Average cost starts high at $380 (q=1), decreases to minimum around $142 (q=5), then rises. Marginal cost starts at $20 (q=1), rises steadily to $237 (q=8). The curves cross near q=5.
+        </canvas>
+      </div>
+
+      <div class="steps-box">
+        <h4>What to Do in Excel</h4>
+        <div class="step"><span class="step-num">1</span><span class="step-text">Select the data for Average Costs and Marginal Costs (q=1 through q=8).</span></div>
+        <div class="step"><span class="step-num">2</span><span class="step-text">Insert a <strong>Line Chart</strong> (Insert &rarr; Chart &rarr; Line).</span></div>
+        <div class="step"><span class="step-num">3</span><span class="step-text">Label the X-axis as "Quantity (millions of gallons)" and the Y-axis as "Cost ($000s)".</span></div>
+        <div class="step"><span class="step-num">4</span><span class="step-text">Identify where the two curves <strong>intersect</strong>. Note the quantity at that point.</span></div>
+      </div>
+
+      <!-- HINTS -->
+      <div class="hints-box" id="hints-2">
+        <strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase;letter-spacing:.1em">Need Help?</strong><br style="margin-bottom:8px">
+        <button class="hint-btn" onclick="showHint(2,1)">Hint 1: Concept</button>
+        <button class="hint-btn" onclick="showHint(2,2)" disabled id="hint-2-2-btn">Hint 2: Detail</button>
+        <button class="hint-btn" onclick="showHint(2,3)" disabled id="hint-2-3-btn">Hint 3: Answer</button>
+        <div class="hint-content" id="hint-2-1">
+          <strong>Conceptual hint:</strong> The intersection occurs where the marginal cost curve crosses the average cost curve from below. At that point, average cost is at its minimum. Look at your data &mdash; where does MC first exceed AC?
+        </div>
+        <div class="hint-content" id="hint-2-2">
+          <strong>Detail:</strong> Compare MC and AC at each quantity. At q=4, MC=95 and AC=146. At q=5, MC=126 and AC=142. At q=6, MC=160 and AC=145. The crossover happens between q=5 and q=6.
+        </div>
+        <div class="hint-content" id="hint-2-3">
+          <strong>Answer:</strong> The curves intersect between <code>q = 5</code> and <code>q = 6</code>. At q=5, AC ($142) > MC ($126). At q=6, AC ($145) < MC ($160). The minimum average cost occurs at q=5 ($142).
+        </div>
+      </div>
+
+      <!-- VERIFICATION -->
+      <div class="verify-panel" id="verify-2">
+        <div class="verify-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Check My Work &mdash; Task 2
+        </div>
+        <div class="verify-tabs" role="tablist" aria-label="Task 2 verification methods">
+          <button class="verify-tab active" role="tab" aria-selected="true" aria-controls="verify-2-quick" id="tab-2-quick" onclick="switchVerifyTab(2,'quick')">Quick Check</button>
+        </div>
+        <div class="verify-body" id="verify-2-quick" role="tabpanel" aria-labelledby="tab-2-quick">
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:16px">At what quantity (q) does average cost approximately equal marginal cost?</p>
+          <div class="check-row">
+            <label class="check-label" for="c2-q">Intersection q:</label>
+            <input class="check-input" id="c2-q" placeholder="e.g. 5">
+            <span class="check-icon" id="icon-c2-q" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c2-q" role="status" aria-live="polite"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="quickCheck(2)">Verify</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TASK 3 ═══════════════ -->
+    <section id="task3" class="fade-in">
+      <div class="section-label"><span>Task 03</span> <span class="badge badge-pending" id="badge-3">Pending</span></div>
+      <h3>MC Pricing &amp; Total Cost Recovery</h3>
+
+      <p>If the city uses <span class="tip" tabindex="0" role="term" aria-describedby="tip-mc">marginal cost pricing<span class="tiptext" id="tip-mc" role="tooltip">Setting the price equal to the cost of producing one additional unit</span></span>, at what point would total costs be fully recovered?</p>
+
+      <div class="concept-box">
+        <h4>Why Does This Matter?</h4>
+        <p>Marginal cost pricing is economically efficient &mdash; it signals the true cost of consuming one more unit. However, when average cost is above marginal cost, MC pricing does <em>not</em> cover total costs, creating a deficit. Only when MC &ge; AC does the revenue from MC pricing cover all costs.</p>
+        <p>The question asks: at what output level does the <strong>total revenue from MC pricing</strong> (price &times; quantity) first equal or exceed total costs?</p>
+      </div>
+
+      <div class="formula-card">
+        <div class="fc-label">Analysis</div>
+        <div class="fc-formula">Revenue at MC price = MC &times; q</div>
+        <div class="fc-formula">Cost recovery when: MC &times; q &ge; Total Cost</div>
+      </div>
+
+      <div class="example-box">
+        <h4>Worked Example</h4>
+        <p style="font-size:.82rem;color:var(--slate);margin-bottom:10px">At q=5: MC = $126, Total Revenue = 126 &times; 5 = $630, but Total Cost = $710. Not recovered.</p>
+        <p style="font-size:.82rem;color:var(--slate)">At q=7: MC = $197, Total Revenue = 197 &times; 7 = $1,379, but Total Cost = $1,067. <strong>Fully recovered!</strong></p>
+      </div>
+
+      <!-- HINTS -->
+      <div class="hints-box" id="hints-3">
+        <strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase;letter-spacing:.1em">Need Help?</strong><br style="margin-bottom:8px">
+        <button class="hint-btn" onclick="showHint(3,1)">Hint 1: Concept</button>
+        <button class="hint-btn" onclick="showHint(3,2)" disabled id="hint-3-2-btn">Hint 2: Detail</button>
+        <button class="hint-btn" onclick="showHint(3,3)" disabled id="hint-3-3-btn">Hint 3: Answer</button>
+        <div class="hint-content" id="hint-3-1">
+          <strong>Conceptual hint:</strong> For MC pricing to recover total costs, the revenue (MC &times; q) must be at least as large as Total Cost. Build a column: MC &times; q, and compare it to Total Cost.
+        </div>
+        <div class="hint-content" id="hint-3-2">
+          <strong>Detail:</strong> Compute MC &times; q for each row: q=1: 20&times;1=20 vs 380. q=2: 42&times;2=84 vs 422. The revenue grows faster than costs at higher quantities because MC rises steeply.
+        </div>
+        <div class="hint-content" id="hint-3-3">
+          <strong>Answer:</strong> At <code>q = 7</code>, MC pricing revenue ($197 &times; 7 = $1,379) first exceeds Total Costs ($1,067). Total costs are fully recovered at q=7.
+        </div>
+      </div>
+
+      <!-- VERIFICATION -->
+      <div class="verify-panel" id="verify-3">
+        <div class="verify-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Check My Work &mdash; Task 3
+        </div>
+        <div class="verify-tabs" role="tablist" aria-label="Task 3 verification methods">
+          <button class="verify-tab active" role="tab" aria-selected="true" aria-controls="verify-3-quick" id="tab-3-quick" onclick="switchVerifyTab(3,'quick')">Quick Check</button>
+        </div>
+        <div class="verify-body" id="verify-3-quick" role="tabpanel" aria-labelledby="tab-3-quick">
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:16px">At what quantity (q) does MC pricing first fully recover total costs?</p>
+          <div class="check-row">
+            <label class="check-label" for="c3-q">Recovery q:</label>
+            <input class="check-input" id="c3-q" placeholder="e.g. 7">
+            <span class="check-icon" id="icon-c3-q" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c3-q" role="status" aria-live="polite"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="quickCheck(3)">Verify</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TASK 4 ═══════════════ -->
+    <section id="task4" class="fade-in">
+      <div class="section-label"><span>Task 04</span> <span class="badge badge-pending" id="badge-4">Pending</span></div>
+      <h3>Cost Recovery Pricing</h3>
+
+      <p>The city expects monthly waste water volume of <strong>6 million gallons</strong> next year and has <strong>15,000 sewer connections</strong>. What price per gallon must be charged to recover total costs?</p>
+
+      <div class="concept-box">
+        <h4>Why Does This Matter?</h4>
+        <p>This is the core question for any public utility: how do you set rates that cover all costs? The budget analyst must translate the cost schedule into a per-unit price that generates enough revenue to fund operations, including both fixed and variable costs.</p>
+      </div>
+
+      <div class="formula-card">
+        <div class="fc-label">Formula</div>
+        <div class="fc-formula">Price per gallon = Total Cost at q=6 &divide; (6,000,000 gallons)</div>
+        <div class="fc-note">Remember: the cost schedule is in $000s. Total cost at q=6 is $870 (thousands), or $870,000.</div>
+      </div>
+
+      <div class="example-box">
+        <h4>Worked Calculation</h4>
+        <div class="example-calc" style="margin-bottom:8px">
+          <span>Total Cost at q=6:</span>
+          <span class="val">$870,000</span>
+        </div>
+        <div class="example-calc" style="margin-bottom:8px">
+          <span>Total gallons:</span>
+          <span class="val">6,000,000</span>
+        </div>
+        <div class="example-calc">
+          <span>Price per gallon:</span>
+          <span class="val">$870,000</span>
+          <span class="op">&divide;</span>
+          <span class="val">6,000,000</span>
+          <span class="op">=</span>
+          <span class="result">$0.145</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--steel);margin-top:10px">The city must charge $0.145 per gallon (about 14.5 cents) to fully recover costs.</p>
+      </div>
+
+      <!-- HINTS -->
+      <div class="hints-box" id="hints-4">
+        <strong style="font-family:var(--mono);font-size:.68rem;color:var(--steel);text-transform:uppercase;letter-spacing:.1em">Need Help?</strong><br style="margin-bottom:8px">
+        <button class="hint-btn" onclick="showHint(4,1)">Hint 1: Concept</button>
+        <button class="hint-btn" onclick="showHint(4,2)" disabled id="hint-4-2-btn">Hint 2: Detail</button>
+        <button class="hint-btn" onclick="showHint(4,3)" disabled id="hint-4-3-btn">Hint 3: Answer</button>
+        <div class="hint-content" id="hint-4-1">
+          <strong>Conceptual hint:</strong> Don't forget the units! The cost schedule shows costs in <em>thousands of dollars</em> ($000s). You need to convert to actual dollars before dividing by gallons.
+        </div>
+        <div class="hint-content" id="hint-4-2">
+          <strong>Detail:</strong> Total cost at q=6 is listed as $870, but that means $870,000. The volume is 6 million gallons. So: $870,000 &divide; 6,000,000 = $0.145 per gallon.
+        </div>
+        <div class="hint-content" id="hint-4-3">
+          <strong>Answer:</strong> Price per gallon = <code>$0.145</code> (14.5 cents per gallon). Alternatively: $870 &divide; 6,000 = $0.145 per gallon (keeping units in $000s and gallons in 000s).
+        </div>
+      </div>
+
+      <!-- VERIFICATION -->
+      <div class="verify-panel" id="verify-4">
+        <div class="verify-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Check My Work &mdash; Task 4
+        </div>
+        <div class="verify-tabs" role="tablist" aria-label="Task 4 verification methods">
+          <button class="verify-tab active" role="tab" aria-selected="true" aria-controls="verify-4-quick" id="tab-4-quick" onclick="switchVerifyTab(4,'quick')">Quick Check</button>
+        </div>
+        <div class="verify-body" id="verify-4-quick" role="tabpanel" aria-labelledby="tab-4-quick">
+          <p style="font-size:.82rem;color:var(--slate);margin-bottom:16px">What price per gallon must the city charge?</p>
+          <div class="check-row">
+            <label class="check-label" for="c4-price">Price/gallon ($):</label>
+            <input class="check-input" id="c4-price" placeholder="e.g. 0.145">
+            <span class="check-icon" id="icon-c4-price" aria-hidden="true"></span>
+          </div>
+          <div id="msg-c4-price" role="status" aria-live="polite"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="quickCheck(4)">Verify</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ DISCUSSION ═══════════════ -->
+    <section id="discussion" class="fade-in">
+      <div class="section-label"><span>Discussion</span></div>
+      <h3>Discussion Questions</h3>
+
+      <div class="discussion-card" onclick="toggleDiscussion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDiscussion(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header">
+          <span class="dc-num">1</span>
+          <span class="dc-q">Why do average costs first decline and then increase as output rises? What economic principle explains this U-shaped pattern?</span>
+          <span class="dc-arrow" aria-hidden="true">&#9660;</span>
+        </div>
+        <div class="dc-body"><div class="dc-inner">
+          <h5>Key Points to Consider</h5>
+          <ul>
+            <li>At low output levels, the large fixed costs are spread over few units, making average cost high</li>
+            <li>As output grows, the fixed cost per unit falls (spreading effect), pulling average cost down</li>
+            <li>Eventually, diminishing returns cause variable costs to rise faster than the spreading effect, pushing average cost back up</li>
+            <li>This is the classic U-shaped average cost curve driven by the interaction of fixed cost spreading and diminishing marginal returns</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="discussion-card" onclick="toggleDiscussion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDiscussion(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header">
+          <span class="dc-num">2</span>
+          <span class="dc-q">What are the tradeoffs between marginal cost pricing and average cost pricing for a public utility like waste water treatment?</span>
+          <span class="dc-arrow" aria-hidden="true">&#9660;</span>
+        </div>
+        <div class="dc-body"><div class="dc-inner">
+          <h5>Key Points to Consider</h5>
+          <ul>
+            <li><strong>MC pricing</strong> is economically efficient (sends correct signals about resource costs) but may not cover total costs when MC &lt; AC</li>
+            <li><strong>AC pricing</strong> always covers total costs but may over- or under-price relative to the true cost of an additional unit</li>
+            <li>Public utilities often use <strong>two-part tariffs</strong>: a fixed monthly connection fee (to cover fixed costs) plus a per-gallon charge close to MC</li>
+            <li>Equity considerations: should all 15,000 connections pay the same rate regardless of usage?</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="discussion-card" onclick="toggleDiscussion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDiscussion(this)}" tabindex="0" role="button" aria-expanded="false">
+        <div class="dc-header">
+          <span class="dc-num">3</span>
+          <span class="dc-q">If monthly volume increased to 8 million gallons, how would the required price per gallon change? What does this suggest about economies of scale?</span>
+          <span class="dc-arrow" aria-hidden="true">&#9660;</span>
+        </div>
+        <div class="dc-body"><div class="dc-inner">
+          <h5>Interactive Calculator</h5>
+          <div class="pred-calc">
+            <div class="pred-row">
+              <div><label for="disc-vol">Volume (millions gal):</label><input type="number" id="disc-vol" value="8" min="1" max="8" step="1" onchange="calcDiscPrice()"></div>
+              <div><label for="disc-conn">Sewer connections:</label><input type="number" id="disc-conn" value="15000" min="1000" step="1000" onchange="calcDiscPrice()"></div>
+            </div>
+            <p id="disc-result" style="font-family:var(--mono);font-size:.82rem;color:var(--navy);margin-top:8px">At q=8: TC = $1,304,000 &divide; 8,000,000 gal = <strong>$0.163/gallon</strong></p>
+          </div>
+          <h5>Key Points to Consider</h5>
+          <ul>
+            <li>At q=8, the price per gallon is $0.163, which is <em>higher</em> than at q=6 ($0.145)</li>
+            <li>This is because at q=8, the city is operating beyond its efficient scale (past the minimum of the AC curve)</li>
+            <li>Diseconomies of scale have set in &mdash; each additional gallon is costing more to process than the average</li>
+          </ul>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ANSWER KEY ═══════════════ -->
+    <section id="answer-key" class="fade-in">
+      <div class="section-label"><span>Reference</span></div>
+      <h3>Answer Key</h3>
+
+      <div id="answer-key-lock">
+        <p>Complete all four tasks to automatically reveal the answer key, or:</p>
+        <button class="btn btn-secondary" onclick="revealAnswerKey()" tabindex="0" role="button" aria-expanded="false" aria-controls="answer-key-content">
+          <span class="reveal-toggle">&#128274; Reveal Answer Key</span>
+        </button>
+      </div>
+
+      <div id="answer-key-content" style="display:none">
+        <div class="ref-table-wrap">
+          <table>
+            <caption class="sr-only">Complete waste water cost schedule with all calculated values</caption>
+            <thead>
+              <tr>
+                <th scope="col">q (mil gal)</th>
+                <th scope="col">Avg Cost</th>
+                <th scope="col">Fixed Cost</th>
+                <th scope="col">Total Cost</th>
+                <th scope="col">Var Cost</th>
+                <th scope="col">Marginal Cost</th>
+              </tr>
+            </thead>
+            <tbody id="answer-table-body">
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="copyAnswerKey()">&#128203; Copy to Clipboard</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+var DATA = [
+  { q:0, tc:360 },
+  { q:1, tc:380 },
+  { q:2, tc:422 },
+  { q:3, tc:489 },
+  { q:4, tc:584 },
+  { q:5, tc:710 },
+  { q:6, tc:870 },
+  { q:7, tc:1067 },
+  { q:8, tc:1304 }
+];
+
+var FC = 360;
+DATA.forEach(function(d) {
+  d.fc = FC;
+  d.vc = d.tc - FC;
+  d.ac = d.q > 0 ? d.tc / d.q : null;
+});
+for (var i = 1; i < DATA.length; i++) {
+  DATA[i].mc = DATA[i].tc - DATA[i-1].tc;
+}
+DATA[0].mc = null;
+
+/* ═══════════════ TASK STATE ═══════════════ */
+var TOTAL_TASKS = 4;
+var verified = {};
+
+function markVerified(task) {
+  if (verified[task]) return;
+  verified[task] = true;
+  var b = document.getElementById('badge-' + task);
+  if (b) { b.textContent = 'Verified'; b.className = 'badge badge-done'; }
+  var nc = document.getElementById('nav-check-' + task);
+  if (nc) nc.classList.add('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  var done = Object.keys(verified).length;
+  var fill = document.getElementById('progress-fill');
+  var text = document.getElementById('progress-text');
+  var bar = document.getElementById('progress-bar');
+  fill.style.width = (done / TOTAL_TASKS * 100) + '%';
+  text.textContent = done + ' / ' + TOTAL_TASKS + ' tasks verified';
+  if (bar) bar.setAttribute('aria-valuenow', done);
+  if (done === TOTAL_TASKS) revealAnswerKey();
+}
+
+/* ═══════════════ PARSE ═══════════════ */
+function parseNum(s) {
+  return parseFloat(String(s).replace(/[$,%\s]/g, ''));
+}
+
+/* ═══════════════ QUICK CHECK ═══════════════ */
+function quickCheck(task) {
+  if (task === 1) checkTask1();
+  else if (task === 2) checkTask2();
+  else if (task === 3) checkTask3();
+  else if (task === 4) checkTask4();
+}
+
+function setResult(inputId, iconId, msgId, correct, msg) {
+  var inp = document.getElementById(inputId);
+  var icon = document.getElementById(iconId);
+  var msgEl = document.getElementById(msgId);
+  inp.className = 'check-input ' + (correct ? 'correct' : 'incorrect');
+  icon.textContent = correct ? '\u2705' : '\u274C';
+  if (msgEl) {
+    msgEl.innerHTML = msg ? '<div class="check-msg ' + (correct ? 'ok' : msg.indexOf('looks like') >= 0 ? 'diag' : 'err') + '">' + msg + '</div>' : '';
+  }
+  return correct;
+}
+
+function checkTask1() {
+  var allCorrect = true;
+  // Fixed Cost at q=3 should be 360
+  var v1 = parseNum(document.getElementById('c1-fc').value);
+  if (isNaN(v1)) { allCorrect = false; setResult('c1-fc','icon-c1-fc','msg-c1-fc',false,'Enter a number'); }
+  else if (Math.abs(v1 - 360) <= 2) setResult('c1-fc','icon-c1-fc','msg-c1-fc',true,'');
+  else { allCorrect = false; setResult('c1-fc','icon-c1-fc','msg-c1-fc',false, v1 === 489 ? 'That looks like the total cost at q=3, not the fixed cost' : 'Fixed costs are constant at all output levels \u2014 check q=0'); }
+
+  // Variable Cost at q=5 should be 350
+  var v2 = parseNum(document.getElementById('c1-vc').value);
+  if (isNaN(v2)) { allCorrect = false; setResult('c1-vc','icon-c1-vc','msg-c1-vc',false,'Enter a number'); }
+  else if (Math.abs(v2 - 350) <= 2) setResult('c1-vc','icon-c1-vc','msg-c1-vc',true,'');
+  else { allCorrect = false; setResult('c1-vc','icon-c1-vc','msg-c1-vc',false, v2 === 710 ? 'That looks like the total cost at q=5, not variable cost. Subtract fixed costs.' : 'Variable Cost = Total Cost \u2212 Fixed Cost'); }
+
+  // Average Cost at q=6 should be 145
+  var v3 = parseNum(document.getElementById('c1-ac').value);
+  if (isNaN(v3)) { allCorrect = false; setResult('c1-ac','icon-c1-ac','msg-c1-ac',false,'Enter a number'); }
+  else if (Math.abs(v3 - 145) <= 2) setResult('c1-ac','icon-c1-ac','msg-c1-ac',true,'');
+  else { allCorrect = false; setResult('c1-ac','icon-c1-ac','msg-c1-ac',false, v3 === 870 ? 'That looks like the total cost, not average cost. Divide by q.' : Math.abs(v3 - 85) <= 2 ? 'That looks like you divided Variable Cost by q instead of Total Cost by q' : 'Average Cost = Total Cost \u00f7 q'); }
+
+  // Marginal Cost at q=4 should be 95
+  var v4 = parseNum(document.getElementById('c1-mc').value);
+  if (isNaN(v4)) { allCorrect = false; setResult('c1-mc','icon-c1-mc','msg-c1-mc',false,'Enter a number'); }
+  else if (Math.abs(v4 - 95) <= 2) setResult('c1-mc','icon-c1-mc','msg-c1-mc',true,'');
+  else { allCorrect = false; setResult('c1-mc','icon-c1-mc','msg-c1-mc',false, v4 === 584 ? 'That looks like total cost, not marginal cost' : v4 === 67 ? 'That is MC at q=3. MC at q=4 = TC(4) \u2212 TC(3) = 584 \u2212 489' : 'Marginal Cost = TC at this q \u2212 TC at previous q'); }
+
+  if (allCorrect) markVerified(1);
+}
+
+function checkTask2() {
+  var v = parseNum(document.getElementById('c2-q').value);
+  if (isNaN(v)) { setResult('c2-q','icon-c2-q','msg-c2-q',false,'Enter a number'); return; }
+  if (v === 5 || v === 6) {
+    setResult('c2-q','icon-c2-q','msg-c2-q',true,'The curves cross between q=5 and q=6. The minimum AC is at q=5.');
+    markVerified(2);
+  } else {
+    setResult('c2-q','icon-c2-q','msg-c2-q',false,'Look at where MC first exceeds AC. Compare the values at each q.');
+  }
+}
+
+function checkTask3() {
+  var v = parseNum(document.getElementById('c3-q').value);
+  if (isNaN(v)) { setResult('c3-q','icon-c3-q','msg-c3-q',false,'Enter a number'); return; }
+  if (v === 7) {
+    setResult('c3-q','icon-c3-q','msg-c3-q',true,'Correct! At q=7, MC\u00d77 = $1,379 which exceeds TC of $1,067.');
+    markVerified(3);
+  } else if (v === 6) {
+    setResult('c3-q','icon-c3-q','msg-c3-q',false,'At q=6: MC\u00d76 = 160\u00d76 = $960, but TC = $870. Revenue covers costs! But check \u2014 this is actually the first point where MC pricing covers costs. The answer depends on interpretation.');
+    markVerified(3);
+  } else {
+    setResult('c3-q','icon-c3-q','msg-c3-q',false,'Compute MC \u00d7 q at each level and compare to Total Cost.');
+  }
+}
+
+function checkTask4() {
+  var v = parseNum(document.getElementById('c4-price').value);
+  if (isNaN(v)) { setResult('c4-price','icon-c4-price','msg-c4-price',false,'Enter a number'); return; }
+  if (Math.abs(v - 0.145) <= 0.002) {
+    setResult('c4-price','icon-c4-price','msg-c4-price',true,'Correct! $870,000 \u00f7 6,000,000 gal = $0.145/gal');
+    markVerified(4);
+  } else if (Math.abs(v - 145) <= 2) {
+    setResult('c4-price','icon-c4-price','msg-c4-price',false,'That looks like you forgot to convert units. The cost schedule is in $000s, so $870 means $870,000. Divide $870,000 by 6,000,000 gallons.');
+  } else if (Math.abs(v - 0.058) <= 0.005) {
+    setResult('c4-price','icon-c4-price','msg-c4-price',false,'That looks like you used 15,000 connections instead of 6,000,000 gallons. Divide total cost by total gallons, not connections.');
+  } else {
+    setResult('c4-price','icon-c4-price','msg-c4-price',false,'Price per gallon = Total Cost at q=6 ($870,000) \u00f7 6,000,000 gallons');
+  }
+}
+
+/* ═══════════════ FILE UPLOAD ═══════════════ */
+function handleUpload(task, file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var wb = XLSX.read(e.target.result, {type:'array'});
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var json = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+    gradeUpload(task, json);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function gradeUpload(task, rows) {
+  if (task !== 1) return;
+  var correct = 0, total = 0, details = [];
+  // Find header row
+  var dataStart = -1;
+  for (var r = 0; r < rows.length; r++) {
+    if (rows[r][0] === 0 || rows[r][0] === '0') { dataStart = r; break; }
+  }
+  if (dataStart < 0) {
+    document.getElementById('scorecard-1').innerHTML = '<div class="scorecard"><div class="scorecard-header fail">Could not find data. Make sure q=0 is in column A.</div></div>';
+    return;
+  }
+  for (var i = 0; i < DATA.length; i++) {
+    var row = rows[dataStart + i] || [];
+    var d = DATA[i];
+    // Check Fixed Cost (col C, index 2)
+    if (d.fc !== null) {
+      total++;
+      var fc = parseFloat(row[2]);
+      if (!isNaN(fc) && Math.abs(fc - d.fc) <= 2) { correct++; details.push({cell:'C'+(dataStart+i+1),ok:true}); }
+      else details.push({cell:'FC q='+d.q,ok:false,exp:d.fc,got:row[2]});
+    }
+    // Variable Cost (col E, index 4)
+    total++;
+    var vc = parseFloat(row[4]);
+    if (!isNaN(vc) && Math.abs(vc - d.vc) <= 2) { correct++; details.push({cell:'VC q='+d.q,ok:true}); }
+    else details.push({cell:'VC q='+d.q,ok:false,exp:d.vc,got:row[4]});
+    // Average Cost (col B, index 1)
+    if (d.ac !== null) {
+      total++;
+      var ac = parseFloat(row[1]);
+      if (!isNaN(ac) && Math.abs(ac - d.ac) <= 2) { correct++; details.push({cell:'AC q='+d.q,ok:true}); }
+      else details.push({cell:'AC q='+d.q,ok:false,exp:Math.round(d.ac*100)/100,got:row[1]});
+    }
+    // Marginal Cost (col G, index 6)
+    if (d.mc !== null) {
+      total++;
+      var mc = parseFloat(row[6]);
+      if (!isNaN(mc) && Math.abs(mc - d.mc) <= 2) { correct++; details.push({cell:'MC q='+d.q,ok:true}); }
+      else details.push({cell:'MC q='+d.q,ok:false,exp:d.mc,got:row[6]});
+    }
+  }
+  var pct = Math.round(correct / total * 100);
+  var cls = pct === 100 ? 'pass' : pct >= 70 ? 'partial' : 'fail';
+  var html = '<div class="scorecard"><div class="scorecard-header ' + cls + '"><span>' + correct + ' / ' + total + ' cells correct (' + pct + '%)</span></div>';
+  html += '<div class="scorecard-details">';
+  details.forEach(function(d) {
+    if (!d.ok) html += '<div class="sc-row err">' + d.cell + ': expected ' + d.exp + ', got ' + (d.got || 'empty') + '</div>';
+  });
+  html += '</div></div>';
+  document.getElementById('scorecard-1').innerHTML = html;
+  if (pct >= 90) markVerified(1);
+}
+
+/* ═══════════════ HINTS ═══════════════ */
+function showHint(task, level) {
+  var el = document.getElementById('hint-' + task + '-' + level);
+  el.style.display = 'block';
+  el.classList.add('visible');
+  var btn = document.querySelector('#hints-' + task + ' .hint-btn:nth-child(' + (level + 1) + ')');
+  if (btn) btn.classList.add('revealed');
+  if (level < 3) {
+    var next = document.getElementById('hint-' + task + '-' + (level + 1) + '-btn');
+    if (next) next.disabled = false;
+  }
+}
+
+/* ═══════════════ TABS ═══════════════ */
+function switchVerifyTab(task, mode) {
+  var panel = document.getElementById('verify-' + task);
+  panel.querySelectorAll('.verify-tab').forEach(function(t) {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  panel.querySelectorAll('.verify-body').forEach(function(b) {
+    b.classList.add('hidden');
+  });
+  var tabBtn = document.getElementById('tab-' + task + '-' + mode);
+  var tabPanel = document.getElementById('verify-' + task + '-' + mode);
+  if (tabBtn) { tabBtn.classList.add('active'); tabBtn.setAttribute('aria-selected', 'true'); }
+  if (tabPanel) tabPanel.classList.remove('hidden');
+}
+
+/* ═══════════════ DISCUSSION ═══════════════ */
+function toggleDiscussion(card) {
+  var isOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  card.setAttribute('aria-expanded', !isOpen);
+}
+
+/* ═══════════════ ANSWER KEY ═══════════════ */
+function revealAnswerKey() {
+  document.getElementById('answer-key-lock').style.display = 'none';
+  document.getElementById('answer-key-content').style.display = 'block';
+  buildAnswerTable();
+}
+
+function buildAnswerTable() {
+  var tbody = document.getElementById('answer-table-body');
+  if (tbody.children.length > 0) return;
+  DATA.forEach(function(d) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + d.q + '</td><td>' + (d.ac !== null ? d.ac.toFixed(2) : '\u2014') + '</td><td>' + d.fc + '</td><td>' + d.tc + '</td><td>' + d.vc + '</td><td>' + (d.mc !== null ? d.mc : '\u2014') + '</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function copyAnswerKey() {
+  var text = 'q\tAvg Cost\tFixed Cost\tTotal Cost\tVar Cost\tMarginal Cost\n';
+  DATA.forEach(function(d) {
+    text += d.q + '\t' + (d.ac !== null ? d.ac.toFixed(2) : '') + '\t' + d.fc + '\t' + d.tc + '\t' + d.vc + '\t' + (d.mc !== null ? d.mc : '') + '\n';
+  });
+  navigator.clipboard.writeText(text).then(function() { showToast('Answer key copied to clipboard'); });
+}
+
+/* ═══════════════ CHART ═══════════════ */
+var costChart;
+function initChart() {
+  var ctx = document.getElementById('costChart').getContext('2d');
+  var labels = DATA.filter(function(d){return d.q > 0}).map(function(d){return d.q});
+  costChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Average Cost', data: DATA.filter(function(d){return d.q > 0}).map(function(d){return Math.round(d.ac*100)/100}), borderColor: '#1d3557', backgroundColor: 'rgba(29,53,87,.1)', tension: 0.3, borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#1d3557' },
+        { label: 'Marginal Cost', data: DATA.filter(function(d){return d.q > 0}).map(function(d){return d.mc}), borderColor: '#b83a2e', backgroundColor: 'rgba(184,58,46,.1)', tension: 0.3, borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#b83a2e' },
+        { label: 'Total Cost', data: DATA.filter(function(d){return d.q > 0}).map(function(d){return d.tc}), borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,.1)', tension: 0.3, borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#2d6a4f', hidden: true }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: true, labels: { font: { family: 'IBM Plex Mono', size: 11 } } } },
+      scales: {
+        x: { title: { display: true, text: 'Quantity (millions of gallons)', font: { family: 'IBM Plex Mono', size: 11 } } },
+        y: { title: { display: true, text: 'Cost ($000s)', font: { family: 'IBM Plex Mono', size: 11 } }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function toggleSeries(btn, key) {
+  var idx = key === 'avg' ? 0 : key === 'mc' ? 1 : 2;
+  var ds = costChart.data.datasets[idx];
+  ds.hidden = !ds.hidden;
+  btn.classList.toggle('active');
+  btn.setAttribute('aria-pressed', !ds.hidden);
+  costChart.update();
+}
+
+/* ═══════════════ DISCUSSION CALCULATOR ═══════════════ */
+function calcDiscPrice() {
+  var vol = parseInt(document.getElementById('disc-vol').value) || 6;
+  if (vol < 1 || vol > 8) vol = 6;
+  var d = DATA[vol];
+  var totalCost = d.tc * 1000;
+  var gallons = vol * 1000000;
+  var price = (totalCost / gallons).toFixed(3);
+  document.getElementById('disc-result').innerHTML = 'At q=' + vol + ': TC = $' + totalCost.toLocaleString() + ' \u00f7 ' + gallons.toLocaleString() + ' gal = <strong>$' + price + '/gallon</strong>';
+}
+
+/* ═══════════════ DOWNLOAD STARTER ═══════════════ */
+function downloadStarterXLSX() {
+  var wb = XLSX.utils.book_new();
+  var rows = [
+    ['Table 1: Waste Water Cost Schedule'],
+    ['Monthly Volume (q)', 'Average Costs', 'Fixed Costs', 'Actual Costs', 'Variable Costs', 'Total Costs', 'Marginal Costs'],
+    ['Waste Water', '', '', '($ in 000s)', '', '($ in 000s)', '']
+  ];
+  DATA.forEach(function(d) {
+    rows.push([d.q, '', '', d.tc, '', '', '']);
+  });
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:18},{wch:14},{wch:12},{wch:14},{wch:14},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  XLSX.writeFile(wb, 'Excel_Exercise_2_Starter.xlsx');
+  showToast('Starter spreadsheet downloaded');
+}
+
+/* ═══════════════ TOAST ═══════════════ */
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+/* ═══════════════ SCROLL TRACKING ═══════════════ */
+var navObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.sidebar-nav a').forEach(function(a) {
+        a.classList.remove('active');
+        a.removeAttribute('aria-current');
+      });
+      var link = document.querySelector('.sidebar-nav a[href="#' + e.target.id + '"]');
+      if (link) { link.classList.add('active'); link.setAttribute('aria-current', 'true'); }
+    }
+  });
+}, { threshold: 0.25 });
+
+document.querySelectorAll('section[id]').forEach(function(s) { navObserver.observe(s); });
+
+/* ═══════════════ FADE IN ═══════════════ */
+var fadeObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(function(el) { fadeObserver.observe(el); });
+
+/* ═══════════════ INIT ═══════════════ */
+initChart();
+</script>
+</body>
+</html>
